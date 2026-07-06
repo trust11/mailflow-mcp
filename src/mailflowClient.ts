@@ -6,6 +6,9 @@ export interface MailflowClientConfig {
   username: string;
   password: string;
   allowInsecureTls?: boolean;
+  /** Per-request timeout in ms. Some MailFlow endpoints (e.g. IMAP sync triggers)
+   * can block far longer than a normal API call. Default 30s. */
+  requestTimeoutMs?: number;
 }
 
 export class MailflowClient {
@@ -46,6 +49,7 @@ export class MailflowClient {
           'Content-Type': 'application/json',
           Cookie: this.cookie ?? '',
         },
+        signal: AbortSignal.timeout(this.config.requestTimeoutMs ?? 30_000),
       });
 
     let res = await doFetch();
